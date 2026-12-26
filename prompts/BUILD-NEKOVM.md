@@ -27,7 +27,7 @@ Trước tiên xác định công cụ nào thực sự khả dụng trong phiê
 1. Đọc README, toàn bộ file hướng dẫn trong `prompts/`, ví dụ trong `examples/` và các file dự án dạng text liên quan. Có thể bỏ qua `.git`, cache, thư mục dependency, ISO, image disk, build outputs và binary lớn. Không in nội dung secrets. Kiểm tra `git status` và giữ nguyên thay đổi người dùng.
 2. Xác minh đúng host/account/workspace trước khi sửa: hostname, OS, kiến trúc host, CPU flags, RAM, dung lượng và mount của disk, quyền sudo, network policy, QEMU version/build, npm/node version, port đang dùng, services/containers, VM process, disk image và ISO.
 3. Tạo bảng ngắn “hiện có / sẽ thay đổi”. Không giết process không rõ chủ sở hữu, không đổi firewall/SSH, không mở public ports và không sửa cloud networking ngoài phạm vi.
-4. Kiểm tra KVM bằng cả `/dev/kvm` (tồn tại, có quyền truy cập) và khả năng QEMU khởi động với KVM; chỉ nhìn CPU flags hoặc وجود file device là chưa đủ chứng minh. Dùng `examples/run-qemu.sh` làm ví dụ, kiểm tra code trước khi chạy. Prompt môi trường quyết định có được fallback sang TCG hay phải dừng.
+4. Kiểm tra KVM bằng cả `/dev/kvm` (tồn tại, có quyền truy cập) và khả năng QEMU khởi động với KVM; chỉ nhìn CPU flags hoặc sự tồn tại của device file là chưa đủ chứng minh. Dùng `examples/run-qemu.sh` làm ví dụ, kiểm tra code trước khi chạy. Prompt môi trường quyết định có được fallback sang TCG hay phải dừng.
 
 ## An toàn dữ liệu và secrets
 
