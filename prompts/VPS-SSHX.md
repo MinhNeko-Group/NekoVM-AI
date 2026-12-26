@@ -1,19 +1,25 @@
-# Prompt: dựng NekoVM trên VPS qua SSHX (không có SSH trực tiếp)
+# Mẫu yêu cầu: VPS không SSH trực tiếp, thao tác qua SSHX
+
+Dùng khi không thể SSH tới VPS theo cách thông thường nhưng người dùng có một phiên SSHX hợp lệ. Sao chép prompt, chỉ sửa dòng `TARGET_OS` và thay SSHX placeholder bằng link tạm thời. Gửi cùng repo public `https://github.com/MinhNeko-Group/NekoVM-AI`.
 
 ```text
+TARGET_OS = "Debian 12"
+
 Bạn ơi, tôi có repo public này: https://github.com/MinhNeko-Group/NekoVM-AI
-Tôi muốn OS là: Debian 12
+Tôi muốn tạo workspace NekoVM trên VPS ghi dưới đây với OS ghi trong TARGET_OS.
 
-Hãy đọc tất cả file hướng dẫn/code mẫu có liên quan trong repo trước khi làm. Bỏ qua file nhị phân, thư mục phụ thuộc/cache và không in secrets. Nếu tôi đổi OS, chỉ sửa dòng OS ở trên; hãy tự điều chỉnh ISO, cài đặt và boot.
+Hãy đọc README và toàn bộ prompt/code mẫu liên quan trước khi làm, làm theo prompts/BUILD-NEKOVM.md. Tôi dùng [Manus / Claude / Z.ai / AI khác]. Tự xác nhận bạn có browser/SSHX interaction và shell thật sự trong phiên. Một URL SSHX không có nghĩa bạn tự động có quyền mở hoặc thao tác nó; nếu công cụ không hỗ trợ, dừng và yêu cầu cách truy cập được hỗ trợ. Không nói đã kết nối khi chưa có bằng chứng.
 
-VPS không cho tôi SSH trực tiếp. Hãy thao tác qua phiên SSHX tôi cung cấp:
-SSHX URL: <SSHX_URL_DO_TOI_CUNG_CAP>
+VPS của tôi: <TÊN_HOẶC_IP_VPS_NẾU_BIẾT>
+SSHX URL: <DÁN_LINK_SSHX_TẠM_THỜI_Ở_ĐÂY>
 
-Coi SSHX URL như mật khẩu dùng một lần: không ghi ra file, command history, commit hay câu trả lời công khai. Xác nhận phiên SSHX đang trỏ đúng VPS và đang được chủ VPS cho phép. Không dò quét hay truy cập máy khác. Kiểm tra trạng thái hiện tại trước khi thay đổi; không format/xóa disk hoặc cài lại hệ điều hành hiện có nếu chưa hỏi.
+SSHX là thông tin truy cập nhạy cảm; chỉ dùng phiên người dùng đưa, không lưu/publish URL, không đưa vào command history, repo, screenshot, log hay báo cáo. Không dò quét mạng, không truy cập host khác. Xác nhận qua hostname/prompt/ứng dụng đang chạy rằng terminal đang ở đúng VPS, và chỉ làm trên host đó. Nếu không xác định được đích, dừng để hỏi.
 
-Dùng KVM nếu /dev/kvm và QEMU hoạt động; nếu không thì chạy TCG, xác minh mode đã dùng và nói rõ TCG có thể chậm. Không báo dùng KVM khi chưa xác minh.
+Trước mọi sửa đổi, kiểm tra OS/architecture, CPU/RAM/disk/mount, quyền, QEMU version, /dev/kvm, process/ports/services và disk image hiện hữu. Không format, xóa, cài lại, ghi đè disk hoặc đổi firewall/SSH nếu chưa mô tả tác động và có sự đồng ý rõ ràng. Không mở VNC/serial/SSH ra public mặc định.
 
-Dựng/chạy NekoVM theo repo: guest x86_64, 4 vCPU, 4 GiB RAM, disk.img raw NVMe 25 GiB, virtio-vga, noVNC phía trên và serial ttyS0 phía dưới. Đảm bảo OS guest cấu hình serial console thật sự. Giữ các dịch vụ chỉ bind localhost/tunnel trừ khi tôi yêu cầu mở ra ngoài và có biện pháp bảo vệ.
+Dùng KVM nếu /dev/kvm có quyền truy cập và QEMU thật sự khởi chạy được bằng KVM; nếu không dùng TCG và báo rõ host/permission/QEMU blocker cùng hiệu năng dự kiến. Không dùng CPU flags làm bằng chứng duy nhất. Cấu hình mục tiêu theo repo: x86_64; 4 vCPU; RAM 4 GiB; raw NVMe `disk.img` logic 25 GiB; GPU virtio-vga; noVNC GPU ở trên; serial ttyS0 tương tác phía dưới. Cài OS/desktop/app từ nguồn chính thức phù hợp với TARGET_OS; mặc định KDE Plasma, Chromium (không Chrome), Kitty, fastfetch và không Firefox nếu khả thi.
 
-Chạy kiểm tra build, app, QEMU, noVNC và serial. Kết thúc bằng accelerator thực dùng, tiến độ cài OS, URL truy cập an toàn, tests đã chạy, giới hạn còn lại. Nếu SSHX hết hạn hoặc không đủ quyền, dừng và nêu việc cần tôi làm; không bịa trạng thái thành công.
+Cấu hình serial thật trong guest (boot parameters và getty/service đúng OS); kiểm tra log lẫn input. WebSocket/TCP open không chứng minh guest serial ready. Nếu sửa website, giữ project hiện tại, title `NekoVM | TARGET_OS`, WinUI/Fluent, logo thật, endpoint không hardcode, trạng thái lỗi trung thực, reconnect cả noVNC/serial, npm scripts và responsive.
+
+Chạy checks phù hợp theo prompts/BUILD-NEKOVM.md. Bảo vệ credentials, không echo password, không đưa secrets vào file/log. Báo kết quả theo lớp: SSHX/host đã xác minh, accelerator thực dùng, OS state, QEMU/port, noVNC, WebSocket, guest serial output/input, test/build, URL truy cập qua tunnel/preview, giới hạn và việc cần tôi làm. Nếu SSHX hết hạn, chưa đúng host, thiếu quyền, thiếu dung lượng hoặc cần hành động phá hủy, dừng và hỏi; không tự bịa hoặc tiếp tục sang host khác.
 ```

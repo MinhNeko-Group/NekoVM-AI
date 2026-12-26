@@ -1,28 +1,32 @@
 # NekoVM-AI
 
-Reusable prompts and code examples for asking an AI agent to build and run a QEMU VM workspace on infrastructure you control.
+Prompt và code mẫu dùng lại để yêu cầu Manus, Claude, Z.ai hoặc AI agent khác dựng/chạy workspace QEMU trên máy do bạn kiểm soát. Repo public: <https://github.com/MinhNeko-Group/NekoVM-AI>.
 
-## Quick start
+## Dùng nhanh
 
-1. Pick one of the three copy-ready prompts in [`prompts/`](prompts/).
-2. Replace the OS once in the prompt's `TARGET_OS = "Debian 12"` line.
-3. Replace the connection placeholders with your own VPS or SSHX details. Never commit passwords, private keys, tokens, or live SSHX URLs to this repository.
-4. Send the complete prompt to your AI agent and provide access to this public repository.
+1. Chọn **một** prompt môi trường: VPS qua SSH, Codespaces qua SSHX, hoặc VPS qua SSHX.
+2. Trong file prompt đó, sửa duy nhất dòng `TARGET_OS = "Debian 12"` thành OS/version mong muốn.
+3. Điền host/port/user hoặc SSHX URL vào placeholder chỉ ở phiên làm việc riêng; không commit các giá trị thật.
+4. Gửi link repo và prompt đã chọn cho AI. Yêu cầu AI đọc `prompts/AI-PLATFORMS.md`, prompt môi trường, `prompts/BUILD-NEKOVM.md` và code mẫu có liên quan trước khi hành động.
+5. Chỉ yêu cầu thực thi remote nếu AI session thực sự có SSH/terminal/browser phù hợp. Nếu không có, AI phải báo rõ và chỉ chuẩn bị hướng dẫn/lệnh; không được giả vờ đã kết nối.
 
-The prompts explicitly instruct the agent to read the repository guidance first, inspect the current environment, avoid destructive changes, verify acceleration, and report what actually ran.
+## Prompt
 
-## Choose a prompt
+- [`prompts/VPS-SSH.md`](prompts/VPS-SSH.md) — VPS qua SSH; KVM nếu hoạt động, nếu không TCG.
+- [`prompts/CODESPACES-SSHX.md`](prompts/CODESPACES-SSHX.md) — Codespaces qua SSHX; KVM bắt buộc, dừng nếu không hỗ trợ.
+- [`prompts/VPS-SSHX.md`](prompts/VPS-SSHX.md) — VPS không SSH trực tiếp; vào qua SSHX, KVM nếu được hỗ trợ, nếu không TCG.
+- [`prompts/BUILD-NEKOVM.md`](prompts/BUILD-NEKOVM.md) — đặc tả kỹ thuật, an toàn, UI, VM, console và danh sách nghiệm thu chung.
+- [`prompts/AI-PLATFORMS.md`](prompts/AI-PLATFORMS.md) — cách dùng provider-agnostic với Manus, Claude, Z.ai và AI agent khác; khả năng phụ thuộc tool được cấp trong phiên.
+- [`examples/run-qemu.sh`](examples/run-qemu.sh) — code mẫu chạy QEMU với chọn accelerator; cần xem lại phù hợp host/OS trước khi chạy.
 
-- [`prompts/VPS-SSH.md`](prompts/VPS-SSH.md): connect directly to a VPS over SSH; use KVM when available, otherwise TCG.
-- [`prompts/CODESPACES-SSHX.md`](prompts/CODESPACES-SSHX.md): operate inside GitHub Codespaces via a user-provided SSHX session; KVM is required, and the agent must stop and report a blocker if unavailable.
-- [`prompts/VPS-SSHX.md`](prompts/VPS-SSHX.md): operate on a VPS through SSHX when direct SSH is unavailable; use KVM when available, otherwise TCG.
-- [`prompts/BUILD-NEKOVM.md`](prompts/BUILD-NEKOVM.md): shared VM/UI requirements and code examples.
-- [`examples/`](examples/): reusable QEMU and acceleration-selection samples.
+## Mặc định VM
 
-## Default VM shape
+Guest x86_64; 4 vCPU; 4 GiB RAM; `disk.img` raw 25 GiB trình bày qua NVMe; virtio-vga; QEMU VNC/noVNC; serial `ttyS0` đưa qua WebSocket. UI đặt noVNC phía trên, serial console phía dưới. Accelerator theo prompt môi trường: KVM nếu xác minh được, hoặc TCG nếu được phép. Mặc định guest desktop/apps là KDE Plasma, Chromium (không Google Chrome), Kitty, fastfetch; không Firefox, nếu OS được chọn hỗ trợ trong giới hạn tài nguyên.
 
-The shared example uses x86_64, QEMU TCG or KVM according to the selected environment, 4 vCPU, 4 GiB RAM, a 25 GiB raw NVMe image named `disk.img`, virtio-vga, noVNC on top, and an interactive serial console below. Adapt the guest boot and serial-getty configuration to the selected OS rather than assuming every installer configures serial automatically.
+## Bảo mật và dữ liệu
 
-## Safety notes
+Mọi địa chỉ/password trong ví dụ đều là placeholder. Không lưu password, SSH private key, token, cookie hoặc live SSHX URL trong repo, shell history hay log. Coi SSHX là thông tin cấp quyền điều khiển máy. Bind VNC/serial về localhost, chỉ tạo tunnel/port-forward; không mở port public mặc định. AI phải kiểm tra dữ liệu hiện hữu trước, không format/xóa/ghi đè disk hoặc cài lại OS khi chưa có xác nhận rõ ràng.
 
-Connection information in prompts is placeholder-only. Provide secrets through a secure channel or interactive credential prompt; do not paste passwords into files or shell history. Treat an SSHX link as a temporary access credential. Do not expose SSH/VNC/serial ports publicly unless specifically configured with appropriate network controls. The AI must not format disks, reinstall an existing VM, or overwrite user data without explicit approval.
+## Kết quả có thể kiểm chứng
+
+Prompt yêu cầu báo riêng trạng thái truy cập host, QEMU/accelerator, guest boot, noVNC, WebSocket, serial output/input và build/tests. HTTP 200 hoặc WebSocket open không đồng nghĩa guest OS hoạt động. Nếu AI không có tool remote, nó phải nói rõ và chuyển sang hướng dẫn user-run an toàn.

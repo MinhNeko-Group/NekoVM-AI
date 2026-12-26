@@ -1,22 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Example only: ensure the selected OS is installed and disk.img exists first.
-# Set REQUIRE_KVM=1 to fail instead of falling back to TCG.
+# Example only: use an installed guest and an existing disk.img.
+# Set REQUIRE_KVM=1 (e.g. for Codespaces) to refuse TCG fallback.
+QEMU_BIN="${QEMU_BIN:-qemu-system-x86_64}"
 REQUIRE_KVM="${REQUIRE_KVM:-0}"
-if [[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm ]]; then
+command -v "$QEMU_BIN" >/dev/null 2>&1 || {
+  echo "QEMU binary not found: $QEMU_BIN" >&2
+  exit 127
+}
+[[ -f disk.img ]] || {
+  echo "disk.img not found; refusing to create or overwrite a disk automatically." >&2
+  exit 2
+}
+
+ACCEL_HELP="$("$QEMU_BIN" -accel help 2>&1 || true)"
+if [[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm && "$ACCEL_HELP" == *kvm* ]]; then
   ACCEL="kvm"
   CPU="host"
+  echo "Selected KVM; QEMU startup must still be verified." >&2
 elif [[ "$REQUIRE_KVM" == "1" ]]; then
-  echo "KVM required but /dev/kvm is unavailable or inaccessible." >&2
+  echo "KVM required but /dev/kvm is unavailable/inaccessible or this QEMU build lacks KVM." >&2
   exit 1
 else
   ACCEL="tcg,thread=multi"
   CPU="max"
-  echo "KVM unavailable; using QEMU TCG (slower)." >&2
+  echo "KVM unavailable; selecting QEMU TCG (slower)." >&2
 fi
 
-exec qemu-system-x86_64 \
+# If KVM initialization fails at runtime, this exits with QEMU's error; it does not
+# silently retry using TCG. Review QEMU output before deciding whether to change mode.
+exec "$QEMU_BIN" \
   -name nekovm \
   -accel "$ACCEL" \
   -cpu "$CPU" \
