@@ -4,10 +4,10 @@ Repo không phụ thuộc vào một mô hình hay nhà cung cấp AI cụ thể
 
 ## Quy tắc chung
 
-1. **Bắt buộc dán toàn văn đúng một prompt môi trường inline trong tin nhắn người dùng** (được copy từ một trong ba khối ở README). Link repo không thay thế prompt đó. README là catalog human-only; AI agent phải bỏ qua `README.md`, không fetch hoặc trích xuất nội dung. AI chỉ đọc file này, `prompts/BUILD-NEKOVM.md`, prompt môi trường do user đã dán trong tin nhắn và `examples/` liên quan.
-2. Chỉ thay `TARGET_OS` trong prompt môi trường được chọn. Mặc định là Debian 12. Không thay OS bằng cách tìm-thay toàn repo.
+1. **Bắt buộc dán toàn văn đúng một prompt trong tin nhắn người dùng** (được sao chép từ một trong ba prompt trong README). Link repo không thay thế prompt đó. README là catalog human-only; AI agent phải bỏ qua `README.md`, không fetch hoặc trích xuất nội dung. AI chỉ đọc file này, `prompts/BUILD-NEKOVM.md`, prompt người dùng đã dán và `examples/` liên quan.
+2. Chỉ thay `TARGET_OS` trong prompt đã chọn. Mặc định là Debian 12. Không thay OS bằng cách tìm-thay toàn repo.
 3. Nói rõ máy/môi trường nào là đích và chỉ cung cấp SSHX URL hoặc credential qua cơ chế phù hợp của nền tảng. Không commit hoặc lưu secrets.
-4. Nếu tin nhắn user không chứa toàn văn prompt môi trường, AI phải hỏi người dùng chọn/paste prompt trước; không được đọc README để tìm prompt thay thế và chưa được thực thi. Sau đó kiểm tra công cụ hiện có: repo viewer, terminal, SSH client, browser control, port-forwarding. Nếu thiếu, AI phải báo giới hạn và xin chuyển sang một cách truy cập được hỗ trợ.
+4. Nếu tin nhắn user không chứa toàn văn prompt, AI phải hỏi người dùng chọn/paste prompt trước; không được đọc README để tìm prompt thay thế và chưa được thực thi. Sau đó kiểm tra công cụ hiện có: repo viewer, terminal, SSH client, browser control, port-forwarding. Nếu thiếu, AI phải báo giới hạn và xin chuyển sang một cách truy cập được hỗ trợ.
 5. Yêu cầu AI báo sự thật theo từng lớp: đọc repo; xác thực host; QEMU đã chạy; accelerator thực dùng; guest đã boot; noVNC hiển thị; WebSocket mở; serial nhận output/input; tests/build đã chạy. Không chấp nhận kết luận chỉ dựa vào một endpoint HTTP 200.
 
 ## Manus

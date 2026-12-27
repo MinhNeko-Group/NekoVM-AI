@@ -1,6 +1,6 @@
 # NekoVM-AI — prompt nền dùng với mọi AI agent
 
-**Prompt môi trường inline do người dùng dán là bắt buộc.** Prompt nền này không nói AI phải kết nối vào môi trường nào. Người dùng phải chọn một trong ba khối trong README (VPS-SSH, Codespaces-SSHX hoặc VPS-SSHX), sửa `TARGET_OS` và dán nguyên khối vào cùng yêu cầu. Nếu không thấy prompt môi trường đầy đủ trong tin nhắn người dùng, dừng hỏi; chưa kết nối hay thay đổi máy. Không mở, fetch, đọc, trích xuất hoặc sử dụng `README.md`: đây là catalog human-only chứa các mẫu để người dùng copy. Không thay thế prompt môi trường còn thiếu bằng cách đọc README, suy luận từ URL, repo, lịch sử hoặc tệp môi trường khác.
+**Prompt do người dùng dán là bắt buộc.** Prompt nền này không nói agent phải kết nối vào môi trường nào. Người dùng phải chọn một trong ba prompt trong README (VPS-SSH, Codespaces-SSHX hoặc VPS-SSHX), sửa `TARGET_OS` và dán nguyên khối vào cùng yêu cầu. Nếu không thấy prompt đầy đủ trong tin nhắn người dùng, dừng hỏi; chưa kết nối hay thay đổi máy. Không mở, fetch, đọc, trích xuất hoặc sử dụng `README.md`: đây là catalog human-only chứa các prompt để người dùng sao chép. Không thay thế prompt còn thiếu bằng cách đọc README, suy luận từ URL, repo, lịch sử hoặc tệp môi trường khác.
 
 ## Vai trò, mục tiêu và trung thực về khả năng
 
@@ -10,14 +10,15 @@ Trước tiên xác định công cụ nào thực sự khả dụng trong phiê
 
 ## Cấu hình mục tiêu cố định
 
-- Guest OS/version: lấy từ dòng `TARGET_OS` trong prompt môi trường mà người dùng chọn.
+- Guest OS/version: lấy từ dòng `TARGET_OS` trong prompt mà người dùng chọn.
 - Guest architecture: x86_64 (QEMU `qemu-system-x86_64`). Không nhầm kiến trúc guest với kiến trúc host.
 - VM: 4 vCPU và 4 GiB RAM.
 - Disk: file `disk.img`, raw, dung lượng logic 25 GiB, trình bày qua thiết bị NVMe. Phân biệt kích thước logic với dung lượng vật lý cấp phát nếu image sparse.
-- Emulation/acceleration: theo prompt môi trường; chỉ báo KVM nếu QEMU thực sự khởi tạo được KVM, nếu không dùng TCG khi được phép.
+- Emulation/acceleration: theo prompt; chỉ báo KVM nếu QEMU thực sự khởi tạo được KVM, nếu không dùng TCG khi được phép.
 - Display: GPU `virtio-vga`, QEMU VNC được phục vụ qua noVNC.
 - Console: UART/serial `ttyS0`, transport TCP chỉ bind loopback, được bridge thành WebSocket cho trang terminal.
 - Giao diện: noVNC ở phía trên, serial console ở phía dưới, cùng trang, responsive desktop/mobile; phong cách WinUI/Fluent tiết chế, rõ ràng, không dashboard giả.
+- Quản lý: tạo trang trạng thái tại `/manage` theo `examples/manage-vm.mjs`; hiển thị trạng thái QEMU, số vCPU, CPU share VM nếu đọc được, RAM cấu hình VM, virtual/actual disk size, CPU/RAM host và dung lượng filesystem nơi lưu image. Phân biệt metric host với guest; không bịa guest RAM/disk usage khi không có guest agent.
 - Web: nếu có frontend, giữ cấu trúc/framework hiện tại khi có thể; dùng `npm` và lệnh khởi động `npm run dev` nếu dự án có script phù hợp.
 - Guest desktop/app mặc định: KDE Plasma, Chromium (không thay thành Google Chrome), Kitty terminal, fastfetch; không cài Firefox. Chọn package đúng repository của `TARGET_OS`. Nếu OS hoặc tài nguyên 4 GiB/25 GiB khiến một thành phần không khả thi, giải thích chính xác và hỏi trước khi đổi mục tiêu/tăng tài nguyên.
 - Giữ logo NekoVM/mèo có sẵn trong repo hoặc do người dùng cung cấp; không thay bằng ảnh stock. Nếu thiếu asset, không giả vờ rằng đã dùng logo.
@@ -77,6 +78,15 @@ Nếu cần boot ISO, thêm đúng ISO/boot option tạm thời; không giữ IS
 - Không tuyên bố iframe đã nối tới VM chỉ vì HTTP route trả 200. Phân biệt web server up, websocket transport open, QEMU port open, guest booted, serial output seen, OS login ready.
 - Nếu app dùng React/Vite, giữ tương thích TypeScript, kiểm tra accessible labels, keyboard focus, responsive layout, iframe sizing và trạng thái loading/error. Không xoá các component/API hiện hữu không liên quan.
 
+## Trang quản lý `/manage` và số liệu VM
+
+- Dùng `examples/manage-vm.mjs` làm mẫu Node.js built-in, read-only. Trang `/manage` và JSON `/manage/api/status` cần xác thực; bind HTTP server vào loopback (`127.0.0.1`), sau đó mới truy cập qua SSH tunnel/port-forward hoặc reverse proxy có TLS và xác thực.
+- QMP là giao diện có quyền điều khiển toàn VM. Chỉ tạo QMP Unix socket trong thư mục riêng do service sở hữu, mode thư mục `0700`, socket `0600`; không bật QMP TCP/public, không đặt socket trong thư mục dùng chung/world-writable. Cấp socket chỉ cho tiến trình quản lý tin cậy; người có quyền truy cập QMP có thể điều khiển guest.
+- Dùng lệnh QMP allowlist chỉ đọc (`query-status`, `query-cpus-fast`, `query-memory-size-summary`, `query-block`). Không tạo endpoint chuyển tiếp lệnh QMP tùy ý, shell, start/stop/reset/delete/disk mutation. Hành động thay đổi VM nếu được bổ sung sau này phải xác thực/ủy quyền riêng, chống CSRF, có xác nhận và audit.
+- Bắt buộc secret quản lý ngẫu nhiên đủ mạnh qua secret manager/environment, không có giá trị mặc định yếu hoặc query-string token. Không ghi credential vào repo/log/URL; trả `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, CSP, không bật CORS rộng. Không render dữ liệu QMP bằng `innerHTML`.
+- Phân biệt rõ: CPU share VM (nếu tính từ vCPU thread ticks) khác với CPU host utilization; `os.cpus()`/`os.totalmem()` là số liệu host. RAM QMP là dung lượng cấu hình VM, không phải RAM đang dùng bên trong guest. Disk image virtual size/actual allocation khác với dung lượng trống filesystem nơi lưu image. Nếu không lấy được metric thì ghi “không khả dụng”, không thay bằng số host.
+- QMP status hoặc `/manage` HTTP 200 không chứng minh OS đã boot/login được. Không phơi lộ đường dẫn nhạy cảm, secrets, environment variables hay command line đầy đủ qua API.
+
 ## Serial transport và input
 
 Serial cần một lớp có trách nhiệm rõ: QEMU UART (thường TCP loopback) -> proxy/WebSocket -> iframe terminal -> byte input ngược về guest. Đọc code/config của proxy thực tế và xác minh giao thức trước khi sửa.
@@ -93,7 +103,7 @@ Serial cần một lớp có trách nhiệm rõ: QEMU UART (thường TCP loopba
 Thực hiện các kiểm tra có thể chạy trong môi trường đó; ghi lệnh/kết quả ngắn, bỏ secrets:
 
 1. `git diff --check`; kiểm tra không có secret, private key, live SSHX URL, disk image hay ISO trong git diff.
-2. Bash syntax check cho script; chạy unit/type checks hiện có.
+2. Chạy `bash -n` cho shell samples, `node --check examples/manage-vm.mjs` cho Node sample và unit/type checks hiện có.
 3. Dùng `examples/npm-verify.sh` làm mẫu cho npm; chỉ chạy scripts thực có trong `package.json`, ví dụ `npm run check`, `npm run test`, `npm run build`. Không tự đoán script, không chạy `npm ci` nếu repo/lockfile không phải npm, và không trộn npm với pnpm/yarn.
 4. Kiểm tra server bind đúng host/port, HTTP route, static assets/logo, iframe URL và URL query override.
 5. Dùng `examples/check-host.sh` để khảo sát sơ bộ; dùng `examples/check-kvm.sh` để probe runtime KVM; dùng `examples/create-disk.sh` chỉ khi cần disk mới và sau xác nhận; dùng `examples/install-from-iso.sh` cho installer nếu phù hợp; dùng `examples/run-qemu.sh` cho disk đã cài. Kiểm tra nội dung/tác động trước khi chạy mọi script. Xác minh QEMU args/process để bảo đảm `x86_64`, vCPU, RAM, disk raw/NVMe, GPU virtio, serial/VNC localhost và accelerator thật dùng.
@@ -101,6 +111,7 @@ Thực hiện các kiểm tra có thể chạy trong môi trường đó; ghi l�
 7. Nếu an toàn, gửi input không nhạy cảm qua serial (ví dụ Enter tại prompt) và xác nhận guest phản hồi. Không chạy lệnh phá hủy để test.
 8. Kiểm tra desktop/mobile screenshot hoặc DOM/layout; nêu rõ nếu chỉ kiểm tra bằng static build.
 9. Xác minh dịch vụ tự chạy lại chỉ khi có systemd/supervisor/script được yêu cầu; không daemonize mù hoặc tạo scheduled job ngoài yêu cầu.
+10. Với `/manage`, kiểm tra unauthenticated nhận 401, auth sai bị từ chối, chỉ GET được phép, API JSON có `no-store`, listener chỉ loopback; QMP socket nằm trong thư mục riêng đúng quyền. Kiểm tra host-vs-guest metrics, lỗi QMP/offline, và bảo đảm không có endpoint QMP command tùy ý.
 
 ## Hoàn tất và báo cáo
 
