@@ -1,33 +1,123 @@
-# NekoVM-AI
+# NekoVM-AI — hướng dẫn cho người dùng
 
-Prompt và code mẫu dùng lại để yêu cầu Manus, Claude, Z.ai hoặc AI agent khác dựng/chạy workspace QEMU trên máy do bạn kiểm soát. Repo public: <https://github.com/MinhNeko-Group/NekoVM-AI>.
+> **TÀI LIỆU DÀNH CHO NGƯỜI DÙNG.** Chọn một khối prompt môi trường bên dưới, sửa giá trị OS và placeholder, rồi tự dán nguyên khối đó vào yêu cầu gửi AI. **AI agent được giao việc không được mở/đọc README này**; prompt trong README chỉ để người dùng copy và cấp đúng bối cảnh môi trường. Public GitHub không có cơ chế kỹ thuật ngăn người khác mở một README công khai, vì vậy các prompt cũng yêu cầu AI không fetch trang README.
 
-## Dùng nhanh
+Repo public: <https://github.com/MinhNeko-Group/NekoVM-AI>
 
-1. Chọn **bắt buộc đúng một** prompt môi trường: VPS qua SSH, Codespaces qua SSHX, hoặc VPS qua SSHX. AI cần prompt này để biết nơi nào được thao tác và dùng accelerator nào.
-2. Trong file prompt đó, sửa duy nhất dòng `TARGET_OS = "Debian 12"` thành OS/version mong muốn.
-3. Điền host/port/user hoặc SSHX URL vào placeholder chỉ ở phiên làm việc riêng; không commit các giá trị thật.
-4. **Dán toàn văn prompt môi trường đã chọn vào cùng yêu cầu gửi AI**, đồng thời đưa link repo. Chỉ gửi link repo hoặc chỉ gửi prompt nền là chưa đủ; nếu thiếu prompt môi trường, AI phải hỏi lại và chưa được thực thi.
-5. Yêu cầu AI đọc `prompts/AI-PLATFORMS.md`, prompt môi trường, `prompts/BUILD-NEKOVM.md` và code mẫu có liên quan trước khi hành động.
-6. Chỉ yêu cầu thực thi remote nếu AI session thực sự có SSH/terminal/browser phù hợp. Nếu không có, AI phải báo rõ và chỉ chuẩn bị hướng dẫn/lệnh; không được giả vờ đã kết nối.
+## Cách dùng — bắt buộc làm đủ
 
-## Prompt
+1. Chọn đúng **một** khối môi trường: VPS qua SSH, Codespaces qua SSHX, hoặc VPS qua SSHX.
+2. Trong khối đã chọn, chỉ thay dòng `TARGET_OS = "Debian 12"` nếu cần chọn OS/version khác. Thay các placeholder host/port/user/SSHX bằng giá trị đúng trong tin nhắn riêng; tuyệt đối không commit chúng.
+3. Dán **toàn văn khối prompt môi trường** vào cùng tin nhắn AI. Không gửi chỉ mỗi link repo, không chỉ gửi prompt nền. Nếu thiếu khối này, AI không biết môi trường đích và chưa được phép thực hiện.
+4. Kèm link repo và yêu cầu AI đọc các file kỹ thuật: `prompts/BUILD-NEKOVM.md`, `prompts/AI-PLATFORMS.md` và `examples/run-qemu.sh`. Nói rõ không đọc README vì README là catalog cho người dùng, không phải tài liệu để AI lấy cấu hình môi trường.
+5. AI chỉ được chạy lệnh remote nếu trong phiên thực sự có đúng công cụ/quyền SSH, terminal, browser/SSHX. Nếu không có, AI phải dừng ở kế hoạch/lệnh, không được tuyên bố đã kết nối.
 
-- [`prompts/VPS-SSH.md`](prompts/VPS-SSH.md) — VPS qua SSH; KVM nếu hoạt động, nếu không TCG.
-- [`prompts/CODESPACES-SSHX.md`](prompts/CODESPACES-SSHX.md) — Codespaces qua SSHX; KVM bắt buộc, dừng nếu không hỗ trợ.
-- [`prompts/VPS-SSHX.md`](prompts/VPS-SSHX.md) — VPS không SSH trực tiếp; vào qua SSHX, KVM nếu được hỗ trợ, nếu không TCG.
-- [`prompts/BUILD-NEKOVM.md`](prompts/BUILD-NEKOVM.md) — đặc tả kỹ thuật, an toàn, UI, VM, console và danh sách nghiệm thu chung.
-- [`prompts/AI-PLATFORMS.md`](prompts/AI-PLATFORMS.md) — cách dùng provider-agnostic với Manus, Claude, Z.ai và AI agent khác; khả năng phụ thuộc tool được cấp trong phiên.
-- [`examples/run-qemu.sh`](examples/run-qemu.sh) — code mẫu chạy QEMU với chọn accelerator; cần xem lại phù hợp host/OS trước khi chạy.
+---
 
-## Mặc định VM
+## MẪU 1 — VPS truy cập trực tiếp bằng SSH
 
-Guest x86_64; 4 vCPU; 4 GiB RAM; `disk.img` raw 25 GiB trình bày qua NVMe; virtio-vga; QEMU VNC/noVNC; serial `ttyS0` đưa qua WebSocket. UI đặt noVNC phía trên, serial console phía dưới. Accelerator theo prompt môi trường: KVM nếu xác minh được, hoặc TCG nếu được phép. Mặc định guest desktop/apps là KDE Plasma, Chromium (không Google Chrome), Kitty, fastfetch; không Firefox, nếu OS được chọn hỗ trợ trong giới hạn tài nguyên.
+Sao chép nguyên khối sau vào tin nhắn gửi AI. Chỉ sửa `TARGET_OS` và placeholder thuộc VPS của bạn.
 
-## Bảo mật và dữ liệu
+```text
+TARGET_OS = "Debian 12"
 
-Mọi địa chỉ/password trong ví dụ đều là placeholder. Không lưu password, SSH private key, token, cookie hoặc live SSHX URL trong repo, shell history hay log. Coi SSHX là thông tin cấp quyền điều khiển máy. Bind VNC/serial về localhost, chỉ tạo tunnel/port-forward; không mở port public mặc định. AI phải kiểm tra dữ liệu hiện hữu trước, không format/xóa/ghi đè disk hoặc cài lại OS khi chưa có xác nhận rõ ràng.
+Bạn ơi, tôi có repo public này: https://github.com/MinhNeko-Group/NekoVM-AI
+Tôi muốn tạo workspace NekoVM trên VPS của tôi với OS ghi trong TARGET_OS.
 
-## Kết quả có thể kiểm chứng
+Đây là prompt môi trường bắt buộc. Nếu bạn không nhận được toàn văn prompt này trực tiếp từ tôi, dừng và hỏi lại; không tự suy ra môi trường từ README, tên repo hay tin nhắn cũ.
+Tôi đang dùng [Manus / Claude / Z.ai / AI khác]. Tự kiểm tra công cụ thật sự có trong phiên: terminal, SSH, browser và quyền đọc repo. Không giả định platform có thể SSH chỉ vì có địa chỉ. Nếu thiếu SSH/terminal hoặc không thể đọc các tài liệu kỹ thuật cần thiết, hãy báo giới hạn và xin cách truy cập được hỗ trợ; không bịa trạng thái.
 
-Prompt yêu cầu báo riêng trạng thái truy cập host, QEMU/accelerator, guest boot, noVNC, WebSocket, serial output/input và build/tests. HTTP 200 hoặc WebSocket open không đồng nghĩa guest OS hoạt động. Nếu AI không có tool remote, nó phải nói rõ và chuyển sang hướng dẫn user-run an toàn.
+Yêu cầu về tài liệu: README.md trong repo là trang hướng dẫn người dùng chứa các prompt mẫu. Không mở, fetch, đọc, trích xuất hoặc dùng README.md làm chỉ dẫn. Người dùng đã chọn và dán prompt môi trường này trực tiếp. Chỉ đọc các file kỹ thuật được nêu: prompts/BUILD-NEKOVM.md, prompts/AI-PLATFORMS.md và examples/run-qemu.sh; sau đó xem các source/config liên quan cần thiết. Nếu cần một giá trị từ môi trường mà prompt này chưa có, hỏi tôi, không lấy từ README.
+
+VPS đích — chỉ máy này:
+Host/IP: <VPS_HOST>
+SSH port: <SSH_PORT>
+User: <SSH_USER>
+Authentication: tôi sẽ cung cấp private key/credential qua cơ chế bí mật hoặc nhập tương tác an toàn. Không yêu cầu tôi ghi password/private key vào file, repo, shell history hay chat thông thường.
+
+Trước tiên xác nhận đúng hostname/host, tài khoản và quyền truy cập. Khảo sát OS, kiến trúc, CPU, RAM, dung lượng trống/mount, QEMU version/build, /dev/kvm, ports, process, services, VM và disk hiện hữu. Không dò/quét máy khác. Không format, cài lại OS, xóa/ghi đè disk image, đổi firewall/SSH hoặc mở port public nếu chưa giải thích tác động và được tôi đồng ý rõ ràng.
+
+Mục tiêu mặc định: guest x86_64; 4 vCPU; 4 GiB RAM; disk.img raw 25 GiB trình bày qua NVMe; GPU virtio-vga; QEMU VNC/noVNC; UART ttyS0; noVNC ở trên và serial console tương tác ở dưới. Cài KDE Plasma, Chromium (không Google Chrome), Kitty, fastfetch; không cài Firefox, nếu tương thích với TARGET_OS. Xác minh ISO/package từ nguồn chính thức và dung lượng trước khi cài. Nếu 4 GiB RAM/25 GiB disk không đủ hoặc gói không tồn tại, báo cụ thể và hỏi trước khi đổi cấu hình.
+
+Acceleration: kiểm tra /dev/kvm, QEMU build và khả năng khởi chạy thực tế bằng KVM. Nếu KVM hoạt động thì ưu tiên KVM; nếu không, dùng TCG và nói rõ lý do/hiệu năng. Không kết luận KVM chỉ dựa trên CPU flags.
+
+Bảo toàn dữ liệu: nếu disk.img đã tồn tại, kiểm tra file, format, kích thước, guest đang dùng và dữ liệu; không ghi đè. Chỉ tạo disk mới sau khi xác minh thư mục và dung lượng an toàn. Không thao tác lên disk vật lý của host. Cấu hình serial thật trong guest để log và input hoạt động; TCP/WebSocket mở không đồng nghĩa guest ready. Bind console localhost và dùng tunnel/port-forward.
+
+Nếu có web UI hiện hữu, sửa tại chỗ: title NekoVM | TARGET_OS; WinUI/Fluent tiết chế; logo thật; noVNC trên, serial dưới; responsive; endpoint không hardcode; báo lỗi endpoint/iframe/WebSocket trung thực; reconnect cả hai console. Chạy checks theo prompt kỹ thuật.
+
+Kết thúc bằng báo cáo: host đã xác minh; các file/disk đã chạm; OS/version; accelerator thực dùng; boot/desktop; trạng thái app/QEMU/noVNC/WebSocket/guest serial output-input theo từng lớp; tests/build thực chạy; URL truy cập an toàn; giới hạn và việc cần tôi xác nhận. Không đưa secrets vào báo cáo. Không nói hoàn tất nếu chưa kiểm chứng.
+```
+
+---
+
+## MẪU 2 — GitHub Codespaces qua SSHX (KVM bắt buộc)
+
+Sao chép nguyên khối dưới đây. Chỉ sửa OS và dán link SSHX tạm thời của đúng Codespace. KVM là điều kiện bắt buộc trong mẫu này.
+
+```text
+TARGET_OS = "Debian 12"
+
+Bạn ơi, tôi có repo public này: https://github.com/MinhNeko-Group/NekoVM-AI
+Tôi muốn tạo workspace NekoVM trong Codespaces hiện tại với OS ghi trong TARGET_OS.
+
+Đây là prompt môi trường bắt buộc. Nếu bạn không nhận được toàn văn prompt này trực tiếp từ tôi, dừng và hỏi lại; không suy ra Codespaces/SSHX/KVM từ README, link repo hoặc lịch sử.
+Tôi đang dùng [Manus / Claude / Z.ai / AI khác]. Tự xác nhận phiên có quyền đọc repo, mở terminal và thao tác đúng SSHX. Không giả định AI có browser control, SSH client hay quyền Codespaces. Nếu thiếu quyền/tool thì dừng, nêu blocker; không giả vờ kết nối.
+
+Yêu cầu về tài liệu: README.md là trang catalog prompt cho người dùng. Không mở, fetch, đọc hay lấy chỉ dẫn/giá trị từ README.md. Người dùng đã dán bối cảnh môi trường này. Chỉ đọc prompts/BUILD-NEKOVM.md, prompts/AI-PLATFORMS.md, examples/run-qemu.sh và source/config liên quan.
+
+Đích: Codespaces của tôi, qua SSHX.
+SSHX URL: <DÁN_LINK_SSHX_TẠM_THỜI_CỦA_CODESPACE>
+
+SSHX link có thể cấp quyền điều khiển shell. Chỉ sử dụng cho Codespaces được chỉ định. Không ghi URL/session token/password/private key/cookie vào repo, command history, log, screenshot hoặc câu trả lời. Không gửi URL sang dịch vụ thứ ba. Nếu cần đăng nhập/takeover, dùng luồng an toàn của nền tảng; không xin password qua chat thường.
+
+Xác nhận hostname/workspace/account để chắc đúng Codespace. Kiểm tra OS/architecture, CPU, RAM, disk, permissions, QEMU, /dev/kvm, ports, processes/services và dữ liệu đã có. Không format, cài lại, xóa/ghi đè dữ liệu, mở port public hoặc sửa firewall/SSH.
+
+KVM là yêu cầu bắt buộc. Xác minh /dev/kvm có quyền, QEMU build có KVM và thử khởi chạy QEMU thật sự với KVM. CPU feature hoặc sự tồn tại của /dev/kvm riêng lẻ không đủ chứng minh. Nếu một kiểm tra thất bại, dừng phần chạy VM, báo blocker và cách khắc phục; không fallback TCG.
+
+Dựng theo spec kỹ thuật: guest x86_64; 4 vCPU; 4 GiB RAM; disk.img raw NVMe 25 GiB; virtio-vga; QEMU VNC/noVNC; UART ttyS0 qua WebSocket; noVNC trên, serial console dưới. Cài OS theo TARGET_OS và gói mặc định KDE Plasma, Chromium (không Chrome), Kitty, fastfetch, không Firefox nếu khả thi trong nguồn chính thức và tài nguyên. Cấu hình bootloader/kernel/getty đúng OS để serial log/input thực sự hoạt động; không giả định installer có serial UI.
+
+Nếu có web app, giữ project hiện tại; chạy đúng npm scripts hiện có (ưu tiên npm run dev); kiểm tra port forwarding, preview và endpoint; không hardcode session host. Reconnect phải reload cả noVNC và serial. Không báo guest ready chỉ vì HTTP 200 hoặc WebSocket open.
+
+Chạy tests/build thực có, kiểm tra QEMU args/accelerator, app, noVNC, websocket và serial output/input nếu môi trường cho phép. Kết thúc bằng trạng thái KVM có bằng chứng, OS/VM state, tests, URL Preview an toàn và blockers. Nếu SSHX hết hạn hoặc KVM thiếu, dừng; không tuyên bố hoàn tất.
+```
+
+---
+
+## MẪU 3 — VPS không SSH trực tiếp, truy cập qua SSHX
+
+Dùng mẫu này nếu host là VPS nhưng đường truy cập duy nhất được người dùng cấp là một phiên SSHX. Sao chép nguyên khối, chỉ sửa OS và placeholder.
+
+```text
+TARGET_OS = "Debian 12"
+
+Bạn ơi, tôi có repo public này: https://github.com/MinhNeko-Group/NekoVM-AI
+Tôi muốn tạo workspace NekoVM trên VPS dưới đây với OS ghi trong TARGET_OS.
+
+Đây là prompt môi trường bắt buộc. Nếu bạn không nhận được toàn văn prompt này trực tiếp từ tôi, hãy dừng và hỏi lại; không suy ra đích, kết nối hoặc accelerator từ README, link repo hay tin nhắn cũ.
+Tôi đang dùng [Manus / Claude / Z.ai / AI khác]. Tự kiểm tra browser/SSHX interaction và terminal thật sự có trong phiên. Một URL không đồng nghĩa bạn có thể mở/điều khiển nó. Nếu không có khả năng đó, báo rõ và đề nghị cách truy cập được hỗ trợ; không bịa đã kết nối.
+
+Yêu cầu về tài liệu: README.md là trang catalog cho người dùng, chứa các prompt mẫu. Không mở, fetch, đọc, trích xuất hoặc lấy giá trị từ README.md. Chỉ đọc prompts/BUILD-NEKOVM.md, prompts/AI-PLATFORMS.md, examples/run-qemu.sh và source/config liên quan. Bối cảnh môi trường nằm trong prompt người dùng dán ở đây.
+
+VPS đích: <TÊN_HOẶC_IP_VPS_NẾU_BIẾT>
+SSHX URL: <DÁN_LINK_SSHX_TẠM_THỜI_CỦA_VPS>
+
+Coi SSHX là thông tin truy cập nhạy cảm. Không lưu/publish URL, không đưa vào command history, repo, screenshot, log hay báo cáo. Chỉ dùng host do tôi chỉ định; không dò quét hoặc truy cập máy khác. Xác định hostname/prompt hiện tại để xác nhận đúng VPS; nếu không chắc, dừng hỏi.
+
+Trước khi thay đổi, kiểm tra OS/architecture, CPU/RAM/disk/mount, quyền, QEMU, /dev/kvm, process/ports/services và disk image hiện có. Không format, cài lại, xóa/ghi đè disk, đổi firewall/SSH hay mở VNC/serial public nếu chưa nói tác động và có tôi xác nhận. Không thao tác lên disk vật lý host.
+
+Dùng KVM nếu /dev/kvm có quyền và QEMU thực sự khởi chạy được; nếu không, dùng TCG và giải thích lý do/hiệu năng. Mục tiêu: guest x86_64, 4 vCPU, 4 GiB RAM, disk.img raw NVMe 25 GiB, virtio-vga, QEMU VNC/noVNC, serial ttyS0; noVNC trên, serial console dưới. Cài TARGET_OS và KDE Plasma, Chromium (không Chrome), Kitty, fastfetch; không Firefox nếu phù hợp. Dùng nguồn chính thức, kiểm tra dung lượng/package trước.
+
+Cấu hình serial trong guest để log và input hoạt động; transport TCP/WebSocket mở không chứng minh guest serial ready. Nếu sửa web app, cập nhật title NekoVM | TARGET_OS, giữ WinUI/Fluent và logo thật, endpoint không hardcode, trạng thái lỗi chính xác, reconnect cả hai console, responsive và npm run dev nếu project hỗ trợ. Bind dịch vụ vào localhost/tunnel.
+
+Chạy tests/build/QEMU/noVNC/serial thực tế có thể. Báo cáo theo lớp: đúng SSHX/host; accelerator thực dùng; OS/boot; QEMU; noVNC; WebSocket; serial output/input; tests; URL an toàn; blocker/việc cần tôi làm. Nếu SSHX hết hạn, sai host, thiếu quyền, thiếu dung lượng hay cần hành động phá hủy, dừng hỏi; không tự chuyển host hoặc báo thành công giả.
+```
+
+---
+
+## Yêu cầu chung của project
+
+Guest x86_64; QEMU TCG hoặc KVM theo mẫu môi trường; 4 vCPU; 4 GiB RAM; raw NVMe `disk.img` 25 GiB; virtio-vga; noVNC trên và serial ttyS0 ở dưới. Default guest software: KDE Plasma, Chromium, Kitty, fastfetch; không Firefox nếu OS/version hỗ trợ. Xem [`prompts/BUILD-NEKOVM.md`](prompts/BUILD-NEKOVM.md), [`prompts/AI-PLATFORMS.md`](prompts/AI-PLATFORMS.md), [`examples/run-qemu.sh`](examples/run-qemu.sh) cho yêu cầu kỹ thuật. **Các file kỹ thuật đó mới là phần AI được hướng dẫn đọc; README này chỉ cho người dùng chọn và sao chép prompt.**
+
+## An toàn
+
+Địa chỉ/password bên trên chỉ là placeholder. Không commit password, SSH key, token, cookie hay SSHX link thật. Coi SSHX như credential tạm thời, bind VNC/serial về localhost và dùng tunnel. AI phải kiểm tra dữ liệu hiện tại, không ghi đè disk hoặc cài lại OS nếu chưa có xác nhận. Đừng đưa thông tin thật vào public README.
