@@ -1,6 +1,6 @@
 # Mẫu yêu cầu: VPS truy cập được bằng SSH
 
-Sao chép toàn bộ nội dung trong khối prompt, chỉ thay dòng `TARGET_OS` và các giá trị placeholder. Chỉ cần chọn OS tại dòng đó; prompt nền sẽ dùng cùng giá trị. Gửi kèm link repo public: `https://github.com/MinhNeko-Group/NekoVM-AI`.
+BẮT BUỘC: Sao chép và dán toàn bộ khối prompt này vào yêu cầu gửi AI, không chỉ gửi link repo. Prompt môi trường này cho AI biết phải vào VPS nào, bằng đường nào và chọn KVM/TCG ra sao. Chỉ sửa dòng `TARGET_OS` và các placeholder cần thiết; nếu khối này không được gửi, AI phải hỏi lại và chưa được thao tác. Gửi kèm link repo public: `https://github.com/MinhNeko-Group/NekoVM-AI`.
 
 ```text
 TARGET_OS = "Debian 12"

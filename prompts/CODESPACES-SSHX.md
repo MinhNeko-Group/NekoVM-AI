@@ -1,6 +1,6 @@
 # Mẫu yêu cầu: GitHub Codespaces truy cập qua SSHX
 
-Sao chép toàn bộ prompt dưới, chỉ sửa dòng `TARGET_OS` và thay SSHX placeholder bằng link tạm thời của chính phiên Codespaces. Không commit link SSHX. Gửi kèm repo public `https://github.com/MinhNeko-Group/NekoVM-AI`.
+BẮT BUỘC dán toàn bộ prompt môi trường bên dưới vào yêu cầu AI; chỉ gửi repo hoặc prompt nền sẽ không cho AI biết cần làm trên Codespaces và KVM là bắt buộc. Chỉ sửa dòng `TARGET_OS` và thay SSHX placeholder bằng link tạm thời của chính phiên Codespaces. Không commit link SSHX. Nếu thiếu prompt này, AI phải hỏi lại và chưa được thao tác. Gửi kèm repo public `https://github.com/MinhNeko-Group/NekoVM-AI`.
 
 ```text
 TARGET_OS = "Debian 12"

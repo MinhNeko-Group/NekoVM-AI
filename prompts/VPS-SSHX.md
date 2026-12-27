@@ -1,6 +1,6 @@
 # Mẫu yêu cầu: VPS không SSH trực tiếp, thao tác qua SSHX
 
-Dùng khi không thể SSH tới VPS theo cách thông thường nhưng người dùng có một phiên SSHX hợp lệ. Sao chép prompt, chỉ sửa dòng `TARGET_OS` và thay SSHX placeholder bằng link tạm thời. Gửi cùng repo public `https://github.com/MinhNeko-Group/NekoVM-AI`.
+Dùng khi không thể SSH tới VPS theo cách thông thường nhưng người dùng có một phiên SSHX hợp lệ. **BẮT BUỘC dán toàn bộ khối prompt dưới đây cho AI**; chỉ gửi link repo là không đủ vì AI cần biết đây là VPS qua SSHX. Chỉ sửa dòng `TARGET_OS` và thay SSHX placeholder bằng link tạm thời. Nếu không gửi khối prompt này, AI phải hỏi lại và chưa được kết nối. Gửi cùng repo public `https://github.com/MinhNeko-Group/NekoVM-AI`.
 
 ```text
 TARGET_OS = "Debian 12"

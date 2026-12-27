@@ -4,11 +4,12 @@ Prompt và code mẫu dùng lại để yêu cầu Manus, Claude, Z.ai hoặc AI
 
 ## Dùng nhanh
 
-1. Chọn **một** prompt môi trường: VPS qua SSH, Codespaces qua SSHX, hoặc VPS qua SSHX.
+1. Chọn **bắt buộc đúng một** prompt môi trường: VPS qua SSH, Codespaces qua SSHX, hoặc VPS qua SSHX. AI cần prompt này để biết nơi nào được thao tác và dùng accelerator nào.
 2. Trong file prompt đó, sửa duy nhất dòng `TARGET_OS = "Debian 12"` thành OS/version mong muốn.
 3. Điền host/port/user hoặc SSHX URL vào placeholder chỉ ở phiên làm việc riêng; không commit các giá trị thật.
-4. Gửi link repo và prompt đã chọn cho AI. Yêu cầu AI đọc `prompts/AI-PLATFORMS.md`, prompt môi trường, `prompts/BUILD-NEKOVM.md` và code mẫu có liên quan trước khi hành động.
-5. Chỉ yêu cầu thực thi remote nếu AI session thực sự có SSH/terminal/browser phù hợp. Nếu không có, AI phải báo rõ và chỉ chuẩn bị hướng dẫn/lệnh; không được giả vờ đã kết nối.
+4. **Dán toàn văn prompt môi trường đã chọn vào cùng yêu cầu gửi AI**, đồng thời đưa link repo. Chỉ gửi link repo hoặc chỉ gửi prompt nền là chưa đủ; nếu thiếu prompt môi trường, AI phải hỏi lại và chưa được thực thi.
+5. Yêu cầu AI đọc `prompts/AI-PLATFORMS.md`, prompt môi trường, `prompts/BUILD-NEKOVM.md` và code mẫu có liên quan trước khi hành động.
+6. Chỉ yêu cầu thực thi remote nếu AI session thực sự có SSH/terminal/browser phù hợp. Nếu không có, AI phải báo rõ và chỉ chuẩn bị hướng dẫn/lệnh; không được giả vờ đã kết nối.
 
 ## Prompt
 

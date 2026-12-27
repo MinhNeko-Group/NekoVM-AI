@@ -1,6 +1,6 @@
 # NekoVM-AI — prompt nền dùng với mọi AI agent
 
-Prompt này là đặc tả chung. Hãy chọn đúng một prompt môi trường (`VPS-SSH.md`, `VPS-SSHX.md` hoặc `CODESPACES-SSHX.md`), đặt `TARGET_OS` trong prompt môi trường đó, rồi gửi cùng URL repo này cho AI. Chỉ thay giá trị OS tại dòng `TARGET_OS`; không cần sửa tên OS trong các file còn lại. Mặc định trong các mẫu là Debian 12.
+**Prompt môi trường là bắt buộc.** Prompt này chỉ là đặc tả nền, không nói AI phải kết nối vào môi trường nào. Người dùng phải chọn đúng một prompt môi trường (`VPS-SSH.md`, `VPS-SSHX.md` hoặc `CODESPACES-SSHX.md`), sửa `TARGET_OS` tại prompt đó, rồi dán toàn văn prompt môi trường ấy vào cùng yêu cầu gửi AI, kèm link repo. Chỉ gửi link repo hoặc riêng prompt nền là không đủ. Nếu không thấy toàn văn prompt môi trường trong yêu cầu, hãy dừng và hỏi người dùng chọn/paste prompt phù hợp; chưa được kết nối hay thay đổi máy. Chỉ thay giá trị OS tại dòng `TARGET_OS`; mặc định trong mẫu là Debian 12.
 
 ## Vai trò, mục tiêu và trung thực về khả năng
 

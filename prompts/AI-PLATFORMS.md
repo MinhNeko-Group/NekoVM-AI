@@ -4,10 +4,10 @@ Repo không phụ thuộc vào một mô hình hay nhà cung cấp AI cụ thể
 
 ## Quy tắc chung
 
-1. Gửi URL repo public và prompt môi trường tương ứng. Yêu cầu AI đọc `README.md`, `prompts/AI-PLATFORMS.md`, prompt được chọn và `prompts/BUILD-NEKOVM.md`; dùng `examples/` làm mẫu, không cần gửi toàn bộ binary/dữ liệu disk.
+1. **Bắt buộc dán toàn văn đúng một prompt môi trường** (`VPS-SSH.md`, `VPS-SSHX.md` hoặc `CODESPACES-SSHX.md`) vào cùng yêu cầu AI và gửi URL repo. Link repo không thay thế prompt môi trường: prompt này xác định host, đường truy cập và chính sách accelerator. Yêu cầu AI đọc `README.md`, file này, prompt đã dán và `prompts/BUILD-NEKOVM.md`; dùng `examples/` làm mẫu.
 2. Chỉ thay `TARGET_OS` trong prompt môi trường được chọn. Mặc định là Debian 12. Không thay OS bằng cách tìm-thay toàn repo.
 3. Nói rõ máy/môi trường nào là đích và chỉ cung cấp SSHX URL hoặc credential qua cơ chế phù hợp của nền tảng. Không commit hoặc lưu secrets.
-4. Để AI kiểm tra công cụ hiện có trước khi chạy: repo viewer, terminal, SSH client, browser control, port-forwarding. Nếu thiếu, AI phải báo giới hạn và xin chuyển sang một cách truy cập được hỗ trợ.
+4. Nếu thiếu prompt môi trường toàn văn, AI phải hỏi người dùng chọn/paste prompt trước và chưa được thực thi. Sau đó kiểm tra công cụ hiện có: repo viewer, terminal, SSH client, browser control, port-forwarding. Nếu thiếu, AI phải báo giới hạn và xin chuyển sang một cách truy cập được hỗ trợ.
 5. Yêu cầu AI báo sự thật theo từng lớp: đọc repo; xác thực host; QEMU đã chạy; accelerator thực dùng; guest đã boot; noVNC hiển thị; WebSocket mở; serial nhận output/input; tests/build đã chạy. Không chấp nhận kết luận chỉ dựa vào một endpoint HTTP 200.
 
 ## Manus
