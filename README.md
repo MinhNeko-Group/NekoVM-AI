@@ -9,7 +9,7 @@ Repo public: <https://github.com/MinhNeko-Group/NekoVM-AI>
 1. Chọn đúng **một** khối môi trường: VPS qua SSH, Codespaces qua SSHX, hoặc VPS qua SSHX.
 2. Trong khối đã chọn, chỉ thay dòng `TARGET_OS = "Debian 12"` nếu cần chọn OS/version khác. Thay các placeholder host/port/user/SSHX bằng giá trị đúng trong tin nhắn riêng; tuyệt đối không commit chúng.
 3. Dán **toàn văn khối prompt môi trường** vào cùng tin nhắn AI. Không gửi chỉ mỗi link repo, không chỉ gửi prompt nền. Nếu thiếu khối này, AI không biết môi trường đích và chưa được phép thực hiện.
-4. Kèm link repo và yêu cầu AI đọc các file kỹ thuật: `prompts/BUILD-NEKOVM.md`, `prompts/AI-PLATFORMS.md` và `examples/run-qemu.sh`. Nói rõ không đọc README vì README là catalog cho người dùng, không phải tài liệu để AI lấy cấu hình môi trường.
+4. Kèm link repo và yêu cầu AI đọc các file kỹ thuật: `prompts/BUILD-NEKOVM.md`, `prompts/AI-PLATFORMS.md` và toàn bộ code mẫu liên quan trong `examples/`. Nói rõ không đọc README vì đây là catalog cho người dùng.
 5. AI chỉ được chạy lệnh remote nếu trong phiên thực sự có đúng công cụ/quyền SSH, terminal, browser/SSHX. Nếu không có, AI phải dừng ở kế hoạch/lệnh, không được tuyên bố đã kết nối.
 
 ---
@@ -27,7 +27,7 @@ Tôi muốn tạo workspace NekoVM trên VPS của tôi với OS ghi trong TARGE
 Đây là prompt môi trường bắt buộc. Nếu bạn không nhận được toàn văn prompt này trực tiếp từ tôi, dừng và hỏi lại; không tự suy ra môi trường từ README, tên repo hay tin nhắn cũ.
 Tôi đang dùng [Manus / Claude / Z.ai / AI khác]. Tự kiểm tra công cụ thật sự có trong phiên: terminal, SSH, browser và quyền đọc repo. Không giả định platform có thể SSH chỉ vì có địa chỉ. Nếu thiếu SSH/terminal hoặc không thể đọc các tài liệu kỹ thuật cần thiết, hãy báo giới hạn và xin cách truy cập được hỗ trợ; không bịa trạng thái.
 
-Yêu cầu về tài liệu: README.md trong repo là trang hướng dẫn người dùng chứa các prompt mẫu. Không mở, fetch, đọc, trích xuất hoặc dùng README.md làm chỉ dẫn. Người dùng đã chọn và dán prompt môi trường này trực tiếp. Chỉ đọc các file kỹ thuật được nêu: prompts/BUILD-NEKOVM.md, prompts/AI-PLATFORMS.md và examples/run-qemu.sh; sau đó xem các source/config liên quan cần thiết. Nếu cần một giá trị từ môi trường mà prompt này chưa có, hỏi tôi, không lấy từ README.
+Yêu cầu về tài liệu: README.md là catalog human-only; không mở, fetch, đọc, trích xuất hoặc dùng nó làm chỉ dẫn. Người dùng đã chọn và dán prompt môi trường này trực tiếp. Chỉ đọc prompts/BUILD-NEKOVM.md, prompts/AI-PLATFORMS.md, toàn bộ code mẫu liên quan trong examples/ và source/config cần thiết. Nếu thiếu một giá trị môi trường, hỏi tôi, không lấy từ README.
 
 VPS đích — chỉ máy này:
 Host/IP: <VPS_HOST>
@@ -63,7 +63,7 @@ Tôi muốn tạo workspace NekoVM trong Codespaces hiện tại với OS ghi tr
 Đây là prompt môi trường bắt buộc. Nếu bạn không nhận được toàn văn prompt này trực tiếp từ tôi, dừng và hỏi lại; không suy ra Codespaces/SSHX/KVM từ README, link repo hoặc lịch sử.
 Tôi đang dùng [Manus / Claude / Z.ai / AI khác]. Tự xác nhận phiên có quyền đọc repo, mở terminal và thao tác đúng SSHX. Không giả định AI có browser control, SSH client hay quyền Codespaces. Nếu thiếu quyền/tool thì dừng, nêu blocker; không giả vờ kết nối.
 
-Yêu cầu về tài liệu: README.md là trang catalog prompt cho người dùng. Không mở, fetch, đọc hay lấy chỉ dẫn/giá trị từ README.md. Người dùng đã dán bối cảnh môi trường này. Chỉ đọc prompts/BUILD-NEKOVM.md, prompts/AI-PLATFORMS.md, examples/run-qemu.sh và source/config liên quan.
+Yêu cầu về tài liệu: README.md là catalog human-only. Không mở, fetch, đọc hay lấy chỉ dẫn/giá trị từ README.md. Người dùng đã dán bối cảnh môi trường này. Chỉ đọc prompts/BUILD-NEKOVM.md, prompts/AI-PLATFORMS.md, các code mẫu liên quan trong examples/ và source/config liên quan.
 
 Đích: Codespaces của tôi, qua SSHX.
 SSHX URL: <DÁN_LINK_SSHX_TẠM_THỜI_CỦA_CODESPACE>
@@ -96,7 +96,7 @@ Tôi muốn tạo workspace NekoVM trên VPS dưới đây với OS ghi trong TA
 Đây là prompt môi trường bắt buộc. Nếu bạn không nhận được toàn văn prompt này trực tiếp từ tôi, hãy dừng và hỏi lại; không suy ra đích, kết nối hoặc accelerator từ README, link repo hay tin nhắn cũ.
 Tôi đang dùng [Manus / Claude / Z.ai / AI khác]. Tự kiểm tra browser/SSHX interaction và terminal thật sự có trong phiên. Một URL không đồng nghĩa bạn có thể mở/điều khiển nó. Nếu không có khả năng đó, báo rõ và đề nghị cách truy cập được hỗ trợ; không bịa đã kết nối.
 
-Yêu cầu về tài liệu: README.md là trang catalog cho người dùng, chứa các prompt mẫu. Không mở, fetch, đọc, trích xuất hoặc lấy giá trị từ README.md. Chỉ đọc prompts/BUILD-NEKOVM.md, prompts/AI-PLATFORMS.md, examples/run-qemu.sh và source/config liên quan. Bối cảnh môi trường nằm trong prompt người dùng dán ở đây.
+Yêu cầu về tài liệu: README.md là catalog human-only chứa prompt mẫu. Không mở, fetch, đọc, trích xuất hoặc lấy giá trị từ README.md. Chỉ đọc prompts/BUILD-NEKOVM.md, prompts/AI-PLATFORMS.md, các code mẫu liên quan trong examples/ và source/config liên quan. Bối cảnh môi trường nằm trong prompt người dùng dán ở đây.
 
 VPS đích: <TÊN_HOẶC_IP_VPS_NẾU_BIẾT>
 SSHX URL: <DÁN_LINK_SSHX_TẠM_THỜI_CỦA_VPS>
@@ -116,7 +116,20 @@ Chạy tests/build/QEMU/noVNC/serial thực tế có thể. Báo cáo theo lớp
 
 ## Yêu cầu chung của project
 
-Guest x86_64; QEMU TCG hoặc KVM theo mẫu môi trường; 4 vCPU; 4 GiB RAM; raw NVMe `disk.img` 25 GiB; virtio-vga; noVNC trên và serial ttyS0 ở dưới. Default guest software: KDE Plasma, Chromium, Kitty, fastfetch; không Firefox nếu OS/version hỗ trợ. Xem [`prompts/BUILD-NEKOVM.md`](prompts/BUILD-NEKOVM.md), [`prompts/AI-PLATFORMS.md`](prompts/AI-PLATFORMS.md), [`examples/run-qemu.sh`](examples/run-qemu.sh) cho yêu cầu kỹ thuật. **Các file kỹ thuật đó mới là phần AI được hướng dẫn đọc; README này chỉ cho người dùng chọn và sao chép prompt.**
+Guest x86_64; QEMU TCG hoặc KVM theo mẫu môi trường; 4 vCPU; 4 GiB RAM; raw NVMe `disk.img` 25 GiB; virtio-vga; noVNC trên và serial ttyS0 ở dưới. Default guest software: KDE Plasma, Chromium, Kitty, fastfetch; không Firefox nếu OS/version hỗ trợ. Xem [`prompts/BUILD-NEKOVM.md`](prompts/BUILD-NEKOVM.md), [`prompts/AI-PLATFORMS.md`](prompts/AI-PLATFORMS.md) và code examples dưới đây. **Các file kỹ thuật và code examples mới là phần AI được hướng dẫn đọc; README này chỉ cho người dùng chọn và sao chép prompt.**
+
+## Code examples trong repo
+
+- [`examples/check-host.sh`](examples/check-host.sh): khảo sát OS/architecture/CPU/RAM/dung lượng, QEMU/accelerator, `/dev/kvm` và cổng mẫu; không chứa secrets.
+- [`examples/check-kvm.sh`](examples/check-kvm.sh): probe QEMU KVM bằng một VM rỗng có timeout, không dùng disk của người dùng.
+- [`examples/create-disk.sh`](examples/create-disk.sh): tạo `disk.img` raw 25 GiB chỉ sau xác nhận `CREATE_DISK=YES`, kiểm tra file tồn tại và dung lượng.
+- [`examples/install-from-iso.sh`](examples/install-from-iso.sh): boot ISO đã xác minh vào disk có sẵn; VNC/serial bind localhost.
+- [`examples/run-qemu.sh`](examples/run-qemu.sh): chạy guest đã cài, ưu tiên KVM sau runtime probe hoặc TCG nếu được phép.
+- [`examples/npm-verify.sh`](examples/npm-verify.sh): liệt kê scripts và chạy check/typecheck/test/build có trong `package.json`; dependency install là tùy chọn.
+- [`examples/web-npm.md`](examples/web-npm.md): npm/Vite, cài dependency, kiểm thử, build, dev server và HTTP smoke test.
+- [`examples/console-endpoints.ts`](examples/console-endpoints.ts): resolve endpoint noVNC/serial, validate URL/protocol và từ chối hardcode session host.
+- [`examples/serial-websocket.ts`](examples/serial-websocket.ts): WebSocket reconnect/backoff, UTF-8 streaming, transport status và input sample.
+- [`examples/guest-serial.md`](examples/guest-serial.md): mẫu cấu hình systemd ttyS0 cho Debian/Arch Linux và checklist xác minh guest.
 
 ## An toàn
 
